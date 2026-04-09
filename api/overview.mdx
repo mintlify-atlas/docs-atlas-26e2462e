@@ -1,0 +1,25 @@
+---
+title: "GoodBoyDoc public API: all exports and modules"
+description: "Complete API reference for GoodBoyDoc 1.0.0. Covers the three public exports — generate, parse_docstring, and format_output — and how to import them."
+---
+
+GoodBoyDoc exposes three public functions that together cover the full documentation workflow: `generate` parses a Python source file and returns formatted documentation, `parse_docstring` normalises a single raw docstring, and `format_output` renders documentation text into markdown, HTML, or reStructuredText. All three are re-exported from the top-level package so you only need a single import.
+
+```python
+from goodboydoc import generate, parse_docstring, format_output
+```
+
+<Note>
+  GoodBoyDoc follows semantic versioning. The current stable release is `__version__ = "1.0.0"`.
+</Note>
+
+## Modules
+
+<CardGroup cols={2}>
+  <Card title="core" icon="code" href="/api/core">
+    `generate` and `parse_docstring` — extract and normalise docstrings from Python source code.
+  </Card>
+  <Card title="formatter" icon="file-text" href="/api/formatter">
+    `format_output` — render documentation text as markdown, HTML, or reStructuredText.
+  </Card>
+</CardGroup>

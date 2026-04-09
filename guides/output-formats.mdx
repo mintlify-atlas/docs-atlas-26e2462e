@@ -1,0 +1,127 @@
+---
+title: "Output formats: Markdown, HTML, and reStructuredText"
+description: "Learn how GoodBoyDoc's format_output function renders documentation as Markdown, HTML with paragraph tags, or reStructuredText with section underlines."
+---
+
+Once GoodBoyDoc has extracted and parsed your docstrings, `format_output()` renders the resulting text into one of three formats: Markdown, HTML, or reStructuredText (RST). The format you choose depends on where you intend to display or publish the documentation.
+
+## Function signature
+
+```python
+from goodboydoc import format_output
+
+rendered = format_output(text, fmt="markdown")
+```
+
+`text` is the documentation string produced by `generate()` or `parse_docstring()`. `fmt` defaults to `"markdown"` if omitted.
+
+## Formats
+
+<Tabs>
+  <Tab title="Markdown">
+    The `"markdown"` format is the default. GoodBoyDoc returns the text exactly as received — no transformation is applied.
+
+    **Input:**
+
+    ```text
+    Open a connection to the given host.
+
+    Args:
+        host: Hostname or IP address to connect to.
+        port: Port number. Defaults to 8080.
+    ```
+
+    **Output:**
+
+    ```text
+    Open a connection to the given host.
+
+    Args:
+        host: Hostname or IP address to connect to.
+        port: Port number. Defaults to 8080.
+    ```
+
+    ```python
+    format_output(text, fmt="markdown")
+    # Returns: text unchanged
+    ```
+
+    <Tip>
+      Markdown is a good default when piping output to a static site generator or storing docs alongside source files.
+    </Tip>
+  </Tab>
+  <Tab title="HTML">
+    The `"html"` format escapes HTML special characters, splits the text on double newlines, wraps each non-empty paragraph in `<p>` tags, and wraps everything in a `<div class='goodboydoc'>` container.
+
+    **Input:**
+
+    ```text
+    Open a connection to the given host.
+
+    Args:
+        host: Hostname or IP address to connect to.
+        port: Port number. Defaults to 8080.
+    ```
+
+    **Output:**
+
+    ```html
+    <div class='goodboydoc'><p>Open a connection to the given host.</p><p>Args:
+        host: Hostname or IP address to connect to.
+        port: Port number. Defaults to 8080.</p></div>
+    ```
+
+    ```python
+    format_output(text, fmt="html")
+    ```
+
+    The HTML escaping step runs before paragraph splitting, so characters like `<`, `>`, and `&` in your docstrings are safely converted to their entity equivalents (`&lt;`, `&gt;`, `&amp;`).
+
+    <Note>
+      Paragraph splitting is based on double newlines (`\n\n`). Sections without a blank line between them are treated as a single paragraph.
+    </Note>
+  </Tab>
+  <Tab title="reStructuredText">
+    The `"rst"` format adds a line of `=` characters beneath every non-indented line, turning those lines into RST section headings.
+
+    **Input:**
+
+    ```text
+    Open a connection to the given host.
+
+    Args:
+        host: Hostname or IP address to connect to.
+        port: Port number. Defaults to 8080.
+    ```
+
+    **Output:**
+
+    ```rst
+    Open a connection to the given host.
+    ======================================
+
+    Args:
+    =====
+        host: Hostname or IP address to connect to.
+        port: Port number. Defaults to 8080.
+    ```
+
+    ```python
+    format_output(text, fmt="rst")
+    ```
+
+    The underline length matches the length of the original line exactly. Only lines that start with a non-whitespace character receive an underline — indented lines (like parameter descriptions) are left alone.
+
+    <Warning>
+      If your docstring prose contains non-indented lines that are not intended as headings, they will also receive RST underlines. Keep top-level lines to section labels and summary sentences when using RST output.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Format comparison
+
+| Format | Transformation applied |
+|--------|----------------------|
+| `markdown` | None — text returned as-is |
+| `html` | HTML-escaped, split on `\n\n`, each paragraph wrapped in `<p>`, all wrapped in `<div class='goodboydoc'>` |
+| `rst` | `=` underline added after every non-indented line |

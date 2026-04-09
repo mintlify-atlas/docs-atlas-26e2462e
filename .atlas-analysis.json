@@ -1,0 +1,47 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "GoodBoyDoc",
+  "projectDescription": "A lightweight Python library for parsing Google, NumPy, and Sphinx-style docstrings and rendering them as Markdown, HTML, or reStructuredText.",
+  "theme": "luma",
+  "primaryColor": "#4A90D9",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation", "quickstart"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/docstring-styles", "guides/output-formats", "guides/configuration"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "API",
+            "pages": ["api/overview", "api/core", "api/formatter"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Parse Google, NumPy, and Sphinx-style docstrings",
+    "Output to Markdown, HTML, or reStructuredText",
+    "Zero runtime dependencies beyond standard library",
+    "Simple configuration via .goodboydoc.json",
+    "Public API with three core functions: generate, parse_docstring, format_output"
+  ],
+  "publicApiSurface": [
+    "generate(source, style='google')",
+    "parse_docstring(text, style='google')",
+    "format_output(text, fmt='markdown')"
+  ]
+}

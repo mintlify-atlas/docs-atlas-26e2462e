@@ -1,0 +1,30 @@
+---
+title: "Install GoodBoyDoc: pip setup and requirements"
+description: "Install GoodBoyDoc with pip into any Python 3.7+ environment. No additional packages required — the library depends only on the Python standard library."
+---
+
+GoodBoyDoc is distributed on PyPI and can be installed with pip. It requires Python 3.7 or later and has no runtime dependencies.
+
+## Install with pip
+
+```bash
+pip install goodboydoc
+```
+
+## Verify installation
+
+After installing, confirm the package is available by importing it in a Python session:
+
+```python
+import goodboydoc
+print(goodboydoc.__version__)  # 1.0.0
+```
+
+## Requirements
+
+- Python 3.7 or later
+- No additional dependencies required
+
+<Note>
+GoodBoyDoc uses only the Python standard library (`re`, `textwrap`, and `html`). You do not need to install any additional packages.
+</Note>

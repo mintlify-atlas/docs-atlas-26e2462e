@@ -1,0 +1,124 @@
+---
+title: "Supported docstring styles: Google, NumPy, and Sphinx"
+description: "Learn how GoodBoyDoc parses Google, NumPy, and Sphinx docstring conventions and what processing each style applies to your source code."
+---
+
+GoodBoyDoc supports three widely-used Python docstring conventions: Google, NumPy, and Sphinx. You select a style when calling `generate()` or `parse_docstring()`, and GoodBoyDoc normalizes the raw docstring text accordingly before returning it.
+
+## How style selection works
+
+Both `generate()` and `parse_docstring()` accept a `style` parameter:
+
+```python
+from goodboydoc import generate, parse_docstring
+
+# Process an entire source file
+docs = generate(source, style="google")
+
+# Process a single docstring
+text = parse_docstring(raw_text, style="numpy")
+```
+
+Internally, `parse_docstring` dedents and strips the raw text first, then applies any style-specific transformations.
+
+<Note>
+  The `style` parameter defaults to `"google"` in both functions. If you omit it, GoodBoyDoc treats your docstrings as Google-style.
+</Note>
+
+## Supported styles
+
+<Tabs>
+  <Tab title="Google">
+    Google-style docstrings use indented sections with a colon-terminated label (e.g., `Args:`, `Returns:`).
+
+    ```python
+    def connect(host, port=8080):
+        """Open a connection to the given host.
+
+        Args:
+            host: Hostname or IP address to connect to.
+            port: Port number. Defaults to 8080.
+
+        Returns:
+            A socket object representing the open connection.
+        """
+    ```
+
+    **How GoodBoyDoc processes it:**
+
+    GoodBoyDoc dedents the text and strips leading and trailing whitespace. No further transformation is applied — the section labels and indented content are passed through as-is.
+
+    ```python
+    parse_docstring(text, style="google")
+    # Result: dedented and stripped; text returned unchanged
+    ```
+  </Tab>
+  <Tab title="NumPy">
+    NumPy-style docstrings separate sections with a line of dashes (`---`) beneath the section label.
+
+    ```python
+    def connect(host, port=8080):
+        """Open a connection to the given host.
+
+        Parameters
+        ----------
+        host : str
+            Hostname or IP address to connect to.
+        port : int, optional
+            Port number. Defaults to 8080.
+
+        Returns
+        -------
+        socket
+            A socket object representing the open connection.
+        """
+    ```
+
+    **How GoodBoyDoc processes it:**
+
+    After dedenting and stripping, GoodBoyDoc removes the `---` separator lines using a regex substitution:
+
+    ```python
+    re.sub(r"\n-{3,}", "\n", text)
+    ```
+
+    This strips any line consisting of three or more hyphens, collapsing it into the preceding newline. The section headings themselves (`Parameters`, `Returns`, etc.) are kept; only the underline separators are removed.
+
+    <Tip>
+      The regex matches three or more hyphens, so short inline dashes in prose are not affected.
+    </Tip>
+  </Tab>
+  <Tab title="Sphinx">
+    Sphinx-style docstrings use `:param:`, `:type:`, `:returns:`, and `:rtype:` field tags inline with the description.
+
+    ```python
+    def connect(host, port=8080):
+        """Open a connection to the given host.
+
+        :param host: Hostname or IP address to connect to.
+        :param port: Port number. Defaults to 8080.
+        :returns: A socket object representing the open connection.
+        :rtype: socket
+        """
+    ```
+
+    **How GoodBoyDoc processes it:**
+
+    Like Google-style, Sphinx docstrings are dedented and stripped but otherwise returned as-is. The `:param:` and `:returns:` field tags are not parsed or transformed.
+
+    ```python
+    parse_docstring(text, style="sphinx")
+    # Result: dedented and stripped; text returned unchanged
+    ```
+  </Tab>
+</Tabs>
+
+## Processing summary
+
+| Style | Separator lines removed | Text otherwise changed |
+|-------|------------------------|------------------------|
+| `google` | No | No |
+| `numpy` | Yes (`-{3,}`) | No |
+| `sphinx` | No | No |
+
+All styles share the same first step: `textwrap.dedent` followed by `str.strip`. This normalizes indentation regardless of how the docstring is indented in the source file.

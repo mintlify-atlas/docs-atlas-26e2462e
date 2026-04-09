@@ -1,0 +1,118 @@
+---
+title: "goodboydoc.formatter — format_output function"
+description: "Reference for goodboydoc.formatter: format_output renders a documentation string as plain markdown, an HTML div, or reStructuredText with underlines."
+---
+
+The `goodboydoc.formatter` module provides a single public function, `format_output`, that takes a documentation string and renders it into one of three target formats. Markdown (the default) returns the string unchanged, HTML wraps each paragraph in a `<p>` tag inside a `<div class='goodboydoc'>` container, and reStructuredText adds an underline of `=` characters beneath every non-indented line.
+
+```python
+from goodboydoc import format_output
+```
+
+---
+
+## format_output
+
+```python
+format_output(text, fmt="markdown")
+```
+
+Renders `text` into the requested output format. HTML output is entity-escaped before wrapping, so characters like `<`, `>`, and `&` are safe. RST output adds an `=` underline beneath each top-level (non-indented) line, which is the standard RST section title style.
+
+### Parameters
+
+<ParamField path="text" type="string" required>
+  The documentation string to render. Typically the return value of `generate` or `parse_docstring`.
+</ParamField>
+
+<ParamField path="fmt" type="string" default="markdown">
+  Target output format. Accepted values:
+
+  - `'markdown'` — returns `text` unchanged.
+  - `'html'` — HTML-escapes the text, splits on blank lines, and wraps each paragraph in `<p>` tags inside `<div class='goodboydoc'>`.
+  - `'rst'` — appends a `=` underline after every non-indented, non-empty line.
+</ParamField>
+
+### Returns
+
+<ResponseField name="output" type="string">
+  The formatted documentation string in the requested format.
+</ResponseField>
+
+### Format examples
+
+<Tabs>
+  <Tab title="markdown">
+    Markdown is the default format. The input string is returned as-is, making this a safe no-op pass-through for downstream markdown renderers.
+
+    ```python
+    text = "Generate documentation from Python source code.\n\nReturns a formatted string."
+
+    print(format_output(text, fmt="markdown"))
+    ```
+
+    ```text output
+    Generate documentation from Python source code.
+
+    Returns a formatted string.
+    ```
+  </Tab>
+  <Tab title="html">
+    The text is HTML-escaped and then split on blank lines. Each non-empty paragraph is wrapped in a `<p>` tag, and the whole block is placed inside `<div class='goodboydoc'>`.
+
+    ```python
+    text = "Generate documentation from Python source code.\n\nReturns a formatted string."
+
+    print(format_output(text, fmt="html"))
+    ```
+
+    ```html output
+    <div class='goodboydoc'><p>Generate documentation from Python source code.</p><p>Returns a formatted string.</p></div>
+    ```
+
+    <Note>
+      HTML special characters (`<`, `>`, `&`, `"`, `'`) in `text` are escaped with `html.escape` before wrapping, so documentation that contains code snippets or angle brackets is rendered safely.
+    </Note>
+  </Tab>
+  <Tab title="rst">
+    Every non-empty, non-indented line receives an `=` underline of the same length appended on the next line, which produces RST section titles. Indented lines (such as code blocks or docstring body text) are left unchanged.
+
+    ```python
+    text = "Summary line.\n\n    Indented detail text."
+
+    print(format_output(text, fmt="rst"))
+    ```
+
+    ```text output
+    Summary line.
+    =============
+
+        Indented detail text.
+    ```
+
+    <Tip>
+      RST underlines are only added when the line is non-empty and does not start with whitespace. Body paragraphs that are indented under a section heading will not receive spurious underlines.
+    </Tip>
+  </Tab>
+</Tabs>
+
+### Complete usage example
+
+```python
+from goodboydoc import generate, format_output
+
+source = '''
+def add(a, b):
+    """Add two numbers together.
+
+    Returns the sum of a and b.
+    """
+    return a + b
+'''
+
+docs = generate(source)
+
+print(format_output(docs, fmt="markdown"))
+print(format_output(docs, fmt="html"))
+print(format_output(docs, fmt="rst"))
+```

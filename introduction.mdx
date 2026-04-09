@@ -1,0 +1,33 @@
+---
+title: "GoodBoyDoc: Python docstring parsing and formatting"
+description: "GoodBoyDoc is a lightweight Python library that extracts and formats documentation from Google, NumPy, and Sphinx-style docstrings with no runtime dependencies."
+---
+
+GoodBoyDoc makes it easy to extract documentation from Python source code and render it in a format of your choice. Whether your codebase uses Google-style, NumPy-style, or Sphinx-style docstrings, GoodBoyDoc parses them cleanly and outputs Markdown, HTML, or reStructuredText.
+
+## What GoodBoyDoc does
+
+GoodBoyDoc exposes a minimal public API of three functions:
+
+- **`generate(source, style)`** — Extracts all docstrings from a Python source string and returns formatted documentation.
+- **`parse_docstring(text, style)`** — Parses and normalizes a single raw docstring.
+- **`format_output(text, fmt)`** — Renders a documentation string into Markdown, HTML, or reStructuredText.
+
+## Design philosophy
+
+GoodBoyDoc is intentionally lightweight. It has no runtime dependencies beyond Python's standard library (`re`, `textwrap`, `html`). This means you can add it to any project without introducing dependency bloat.
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install via pip in seconds.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Generate your first docs output in under a minute.
+  </Card>
+  <Card title="Docstring styles" icon="list" href="/guides/docstring-styles">
+    Understand how each docstring style is handled.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Full reference for all public functions.
+  </Card>
+</CardGroup>

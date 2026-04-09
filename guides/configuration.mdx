@@ -1,0 +1,92 @@
+---
+title: "Configure GoodBoyDoc with a .goodboydoc.json file"
+description: "Learn how to configure GoodBoyDoc's docstring style, output format, private member visibility, and line length using a .goodboydoc.json file."
+---
+
+GoodBoyDoc supports a `.goodboydoc.json` configuration file in your project root that defines project-level defaults for docstring style, output format, and other options. The config file documents the intended options for the project.
+
+<Note>
+  In GoodBoyDoc 1.0.0, the library does not automatically read `.goodboydoc.json` at runtime. Pass `style` and `fmt` arguments directly to `generate()`, `parse_docstring()`, and `format_output()`. The config file format is documented here for reference and tooling integration.
+</Note>
+
+## Creating the config file
+
+Create `.goodboydoc.json` in the root of your project:
+
+```json
+{
+    "style": "google",
+    "output_format": "markdown",
+    "include_private": false,
+    "max_line_length": 79
+}
+```
+
+All keys are optional. GoodBoyDoc uses the defaults shown above for any key you omit.
+
+## Configuration options
+
+<ParamField body="style" type='"google" | "numpy" | "sphinx"' default='"google"'>
+  The docstring convention used in your source files. GoodBoyDoc uses this to control how `parse_docstring` normalizes each docstring.
+
+  - `"google"` — Google-style sections (`Args:`, `Returns:`)
+  - `"numpy"` — NumPy-style sections with `---` separator lines, which GoodBoyDoc strips
+  - `"sphinx"` — Sphinx field tags (`:param:`, `:returns:`)
+
+  See [Docstring styles](/guides/docstring-styles) for details on how each convention is processed.
+</ParamField>
+
+<ParamField body="output_format" type='"markdown" | "html" | "rst"' default='"markdown"'>
+  The target format for rendered documentation output, passed to `format_output`.
+
+  - `"markdown"` — text returned as-is
+  - `"html"` — HTML-escaped, split into `<p>` tags, wrapped in `<div class='goodboydoc'>`
+  - `"rst"` — `=` underlines added after each non-indented line
+
+  See [Output formats](/guides/output-formats) for details on each format's behavior.
+</ParamField>
+
+<ParamField body="include_private" type="boolean" default="false">
+  Whether to include private members — functions, methods, and classes whose names begin with an underscore — in the generated documentation.
+
+  Set to `true` if you want internal helpers documented alongside the public API.
+</ParamField>
+
+<ParamField body="max_line_length" type="number" default="79">
+  Maximum line length for documentation output. Matches the PEP 8 default of 79 characters.
+</ParamField>
+
+## Example configurations
+
+**NumPy project publishing to an RST-based docs site:**
+
+```json
+{
+    "style": "numpy",
+    "output_format": "rst"
+}
+```
+
+**Internal tool with private members exposed:**
+
+```json
+{
+    "style": "google",
+    "output_format": "markdown",
+    "include_private": true
+}
+```
+
+**Sphinx project with a wider line length:**
+
+```json
+{
+    "style": "sphinx",
+    "output_format": "rst",
+    "max_line_length": 100
+}
+```
+
+<Note>
+  The `.goodboydoc.json` file only needs to contain keys you want to override. Omitting a key is equivalent to setting it to its default value.
+</Note>

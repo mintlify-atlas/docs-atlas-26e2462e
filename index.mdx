@@ -1,97 +1,67 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "GoodBoyDoc: Lightweight Python docstring documentation"
+description: "GoodBoyDoc parses Google, NumPy, and Sphinx-style docstrings and renders them as Markdown, HTML, or reStructuredText with a minimal API."
 ---
 
-## Setting up
+GoodBoyDoc is a lightweight Python library for extracting and formatting documentation from your source code. It parses Google, NumPy, and Sphinx-style docstrings and converts them into Markdown, HTML, or reStructuredText — with zero runtime dependencies beyond the Python standard library.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install GoodBoyDoc via pip and get set up in seconds.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Generate your first documentation output in under a minute.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Docstring styles" icon="pen-to-square" href="/guides/docstring-styles">
+    Learn how Google, NumPy, and Sphinx docstring formats are handled.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Explore the full public API: generate, parse_docstring, and format_output.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+GoodBoyDoc exposes three core functions you can call directly from Python:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+```python
+from goodboydoc import generate, format_output
 
-## Need inspiration?
+source = open("mymodule.py").read()
+docs = generate(source, style="google")
+print(format_output(docs, fmt="markdown"))
+```
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install GoodBoyDoc">
+    ```bash
+    pip install goodboydoc
+    ```
+  </Step>
+  <Step title="Import and call generate()">
+    Pass your Python source code as a string along with the docstring style (`google`, `numpy`, or `sphinx`).
+  </Step>
+  <Step title="Format the output">
+    Pass the result to `format_output()` with your preferred format: `markdown`, `html`, or `rst`.
+  </Step>
+  <Step title="Optionally configure via file">
+    Create a `.goodboydoc.json` in your project root to set defaults for style, format, and more.
+  </Step>
+</Steps>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Multiple docstring styles" icon="layer-group">
+    Supports Google, NumPy, and Sphinx-style docstring conventions out of the box.
+  </Card>
+  <Card title="Flexible output formats" icon="file-export">
+    Render documentation as Markdown, HTML, or reStructuredText.
+  </Card>
+  <Card title="Zero runtime dependencies" icon="feather">
+    Relies only on Python's standard library — no heavy dependencies to manage.
+  </Card>
+  <Card title="Simple configuration" icon="sliders" href="/guides/configuration">
+    Set project-wide defaults using a `.goodboydoc.json` configuration file.
+  </Card>
+</CardGroup>

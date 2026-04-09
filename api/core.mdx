@@ -1,0 +1,116 @@
+---
+title: "goodboydoc.core — generate and parse_docstring"
+description: "Reference for goodboydoc.core: generate extracts and formats all docstrings in a source file; parse_docstring normalises a single raw docstring."
+---
+
+The `goodboydoc.core` module is the documentation generation engine. `generate` accepts a complete Python source string, extracts every triple-quoted docstring via a regex scan, and returns them joined as a single formatted string. `parse_docstring` handles the normalisation step for a single docstring, stripping common leading whitespace and applying style-specific cleanup.
+
+```python
+from goodboydoc import generate, parse_docstring
+```
+
+---
+
+## generate
+
+```python
+generate(source, style="google")
+```
+
+Scans `source` for all triple-quoted docstrings using `re.findall(r'"""(.*?)"""', source, re.DOTALL)`, passes each non-empty block through `parse_docstring`, and joins the results with a blank line between them.
+
+### Parameters
+
+<ParamField path="source" type="string" required>
+  A Python source string to extract documentation from. The function scans the entire string for triple-quoted (`"""`) docstrings.
+</ParamField>
+
+<ParamField path="style" type="string" default="google">
+  Docstring convention to apply when normalising each block. Accepted values: `'google'`, `'numpy'`, `'sphinx'`. Passed through to `parse_docstring` for each extracted block.
+</ParamField>
+
+### Returns
+
+<ResponseField name="documentation" type="string">
+  All extracted and normalised docstrings joined by `"\n\n"`. Returns an empty string when no docstrings are found.
+</ResponseField>
+
+### Example
+
+```python
+source = '''
+def greet(name):
+    """Return a greeting for the given name.
+
+    Args:
+        name: The person to greet.
+
+    Returns:
+        A greeting string.
+    """
+    return f"Hello, {name}"
+'''
+
+docs = generate(source, style="google")
+print(docs)
+# Return a greeting for the given name.
+#
+# Args:
+#     name: The person to greet.
+#
+# Returns:
+#     A greeting string.
+```
+
+<Tip>
+  Pass `style="numpy"` when your source code uses NumPy-style docstrings. The normalisation step removes the `---` section divider lines that NumPy style inserts between section headings.
+</Tip>
+
+---
+
+## parse_docstring
+
+```python
+parse_docstring(text, style="google")
+```
+
+Normalises a single raw docstring. It always strips common leading whitespace with `textwrap.dedent` and removes leading/trailing blank lines. When `style` is `"numpy"`, it additionally removes section separator lines (three or more hyphens).
+
+### Parameters
+
+<ParamField path="text" type="string" required>
+  Raw docstring content, exactly as it appears between the triple quotes — including any indentation inherited from the surrounding code.
+</ParamField>
+
+<ParamField path="style" type="string" default="google">
+  Expected docstring format. Accepted values: `'google'`, `'numpy'`, `'sphinx'`. Only `'numpy'` triggers additional processing (removal of `---` separator lines); all other values return the dedented text unchanged.
+</ParamField>
+
+### Returns
+
+<ResponseField name="text" type="string">
+  The cleaned docstring with common leading whitespace removed. For `numpy` style, section separator lines (`---`) are also stripped.
+</ResponseField>
+
+### Example
+
+```python
+raw = """
+    Summary line.
+
+    Parameters
+    ----------
+    x : int
+        The input value.
+"""
+
+# Google/sphinx style — dedent only
+print(parse_docstring(raw, style="google"))
+
+# NumPy style — dedent and strip "---" separator lines
+print(parse_docstring(raw, style="numpy"))
+```
+
+<Note>
+  `parse_docstring` is called internally by `generate` for every extracted block. Call it directly when you already hold a single docstring string and want to normalise it without scanning a whole source file.
+</Note>
